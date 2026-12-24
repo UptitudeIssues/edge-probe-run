@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-import json, gzip, time, threading, queue, urllib.request, urllib.error, sys
+import json, gzip, time, threading, queue, urllib.request, urllib.error, sys, base64
 acc=json.load(open("gha_accounts.json"))
-qs=[(a["aid"],a["tok"],qid) for a in acc for qid in a["q"]]
+qs=[(a["aid"],base64.b64decode(a["t64"]).decode(),qid) for a in acc for qid in a["q"]]
 lines=[]
 with gzip.open("gha_chunks.txt.gz","rt") as f:
     for l in f:
