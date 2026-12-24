@@ -1,0 +1,15 @@
+name: run
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: tag
+        default: e2
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: push
+        run: python3 push_gha.py
