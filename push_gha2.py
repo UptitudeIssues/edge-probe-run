@@ -12,7 +12,7 @@ def main():
     ap.add_argument("--threads", type=int, default=12)
     ap.add_argument("--conns", type=int, default=8)
     ap.add_argument("--timeout", type=int, default=1200)
-    ap.add_argument("--sample", type=int, default=64)
+    ap.add_argument("--sample", type=int, default=128)
     ap.add_argument("--onlyhit", type=int, default=1)
     ap.add_argument("--start", type=int, default=0)
     ap.add_argument("--limit", type=int, default=0)

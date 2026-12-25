@@ -9,6 +9,8 @@ on:
         default: '0'
       limit:
         default: '0'
+      sample:
+        default: '128'
 jobs:
   push:
     runs-on: ubuntu-latest
@@ -20,4 +22,5 @@ jobs:
           TAG: ${{ inputs.tag }}
           START: ${{ inputs.start }}
           LIMIT: ${{ inputs.limit }}
-        run: python3 push_gha2.py --tag "$TAG" --start "$START" --limit "$LIMIT"
+          SAMPLE: ${{ inputs.sample }}
+        run: python3 push_gha2.py --tag "$TAG" --start "$START" --limit "$LIMIT" --sample "$SAMPLE"
