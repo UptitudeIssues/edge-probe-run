@@ -5,11 +5,19 @@ on:
       tag:
         description: tag
         default: e2
+      start:
+        default: '0'
+      limit:
+        default: '0'
 jobs:
   push:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - name: push
-        run: python3 push_gha.py
+        env:
+          TAG: ${{ inputs.tag }}
+          START: ${{ inputs.start }}
+          LIMIT: ${{ inputs.limit }}
+        run: python3 push_gha2.py --tag "$TAG" --start "$START" --limit "$LIMIT"
