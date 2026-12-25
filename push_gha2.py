@@ -62,23 +62,30 @@ def main():
             if r.status == 200: ok = True
         except Exception:
             pass
+        last_status = None
         if not ok:
             try: conns[slot].close()
             except Exception: pass
             conns[slot] = None
-            for attempt in range(5):
+            for attempt in range(6):
                 try:
                     c = http.client.HTTPSConnection("api.cloudflare.com", timeout=20, context=ctx)
                     c.request("POST", path, body=data, headers=hdrs)
                     r = c.getresponse(); r.read()
+                    last_status = r.status
                     if r.status == 200: conns[slot] = c; ok = True; break
                     c.close()
-                    if r.status in (400, 401, 403): break
+                    if r.status in (400, 401): break
+                    if r.status == 403: time.sleep(0.4 + 0.5 * attempt)
+                    else: time.sleep(0.15 + 0.2 * attempt)
                 except Exception:
-                    pass
-                time.sleep(0.15 + 0.2 * attempt)
+                    last_status = "EXC"
+                    time.sleep(0.15 + 0.2 * attempt)
         with lock:
             stats["ok" if ok else "fail"] += 1
+            st = str(last_status) if not ok else "200"
+            stats.setdefault("st", {})
+            stats["st"][st] = stats["st"].get(st, 0) + 1
             done = stats["ok"] + stats["fail"]
             if done % a.log_every == 0 or done == len(lines):
                 el = time.time() - t0
@@ -118,7 +125,7 @@ def main():
     for t in ths: t.start()
     for t in ths: t.join()
     el = time.time() - t0
-    print(f"DONE tag={a.tag} n={len(lines)} ok={stats['ok']} fail={stats['fail']} in {el:.1f}s rate={(stats['ok']+stats['fail'])/el:.1f}/s", flush=True)
+    print(f"DONE tag={a.tag} n={len(lines)} ok={stats['ok']} fail={stats['fail']} st={stats.get('st')} in {el:.1f}s rate={(stats['ok']+stats['fail'])/el:.1f}/s", flush=True)
 
 if __name__ == "__main__":
     main()
